@@ -51,7 +51,6 @@ struct Body {
   double mass;
   Vec3d pos;
   Vec3d vel;
-  Vec3d acc;
 
   static Vec3d Force(const Body& b1, const Body& b2);
   Body Merge(const Body& b1, const Body& b2);

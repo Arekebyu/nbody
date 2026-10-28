@@ -21,7 +21,7 @@ Body random_body(double radius,
 }
 
 int main() {
-  const size_t NUM_BODIES = 1000000;
+  const size_t NUM_BODIES = 128;
   const double RADIUS = 100.0;
 
   std::vector<Body> bodies;
