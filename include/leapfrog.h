@@ -3,4 +3,4 @@
 #include "structs.hpp"
 #include <vector>
 
-void Leapfrog(std::vector<Body> oldBodies, double dt);
+void Leapfrog(std::vector<Body> &Bodies, double dt);

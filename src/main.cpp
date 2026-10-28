@@ -6,11 +6,14 @@
 #include <vector>
 
 Body random_body(double radius,
-    std::mt19937 randomizer) {
+    std::mt19937 &randomizer,
+    std::uniform_real_distribution<double> real_dist
+    )
+{
   double params[7]{};
 
   for(size_t i = 0; i < 7; ++i) {
-    params[i] = randomizer();
+    params[i] = real_dist(randomizer);
   }
 
   return Body{
@@ -28,15 +31,14 @@ int main() {
   bodies.reserve(NUM_BODIES);
 
   std::mt19937 engine(42);
+  std::uniform_real_distribution<double> real_dist(0.0, RADIUS);
 
   for(size_t i = 0 ; i < NUM_BODIES; ++i){
-    bodies[i] = random_body(RADIUS, engine);
+    bodies.push_back(random_body(RADIUS, engine, real_dist));
   }
 
-
-  for(size_t i = 0 ; i < 65536; ++i) {
+  for(size_t i = 0 ; i < 32; ++i) {
     Leapfrog(bodies, 0.5);
   }
-  
   return 0;
 }

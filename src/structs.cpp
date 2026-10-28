@@ -1,4 +1,6 @@
 #include "structs.hpp"
+#include <limits>
+
 
 // Vec3d::Vec3d(double x, double y, double z){
 //   this->x = x;
@@ -33,7 +35,7 @@ Vec3d Body::Force(const Body& b1, const Body& b2) {
   // only includes direction, needs multiplication by mass
   // direction is from b1 to b2, so for b1, it's negative, and b2 positive.
   Vec3d direction = b1.pos - b2.pos;
-  double scale = G * direction.Norm2();
+  double scale = G / (direction.Norm2() + std::numeric_limits<double>::epsilon());
   return direction * scale;
 }
 

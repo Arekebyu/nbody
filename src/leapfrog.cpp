@@ -14,9 +14,8 @@ void compute_acceleration(std::vector<Body> &bodies, std::vector<Vec3d> &acc){
   }
 }
 
-void Leapfrog(std::vector<Body> bodies, double dt){
-  std::vector<Vec3d> acceleration;
-  acceleration.reserve(bodies.size());
+void Leapfrog(std::vector<Body> &bodies, double dt){
+  std::vector<Vec3d> acceleration(bodies.size(), Vec3d{});
   compute_acceleration(bodies, acceleration);
   for(size_t i = 0 ; i < bodies.size(); ++i) {
     bodies[i].vel = bodies[i].vel + acceleration[i] * dt;
