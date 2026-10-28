@@ -1,6 +1,7 @@
 #include <cstddef>
 #include <cstdlib>
 #include <random>
+#include "leapfrog.h"
 #include "structs.hpp"
 #include <vector>
 
@@ -20,7 +21,7 @@ Body random_body(double radius,
 }
 
 int main() {
-  const size_t NUM_BODIES = 0;
+  const size_t NUM_BODIES = 1000000;
   const double RADIUS = 100.0;
 
   std::vector<Body> bodies;
@@ -32,6 +33,10 @@ int main() {
     bodies[i] = random_body(RADIUS, engine);
   }
 
+
+  for(size_t i = 0 ; i < 65536; ++i) {
+    Leapfrog(bodies, 0.5);
+  }
   
   return 0;
 }
