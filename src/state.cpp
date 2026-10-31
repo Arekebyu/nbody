@@ -1,52 +1,47 @@
-#include "structs.hpp"
+#include "state.hpp"
+#include <cmath>
 #include <limits>
+#include <omp.h>
 
+void state::update_all(double dt){
+  std::vector<double> ax(particles, 0.0);
+  std::vector<double> ay(particles, 0.0);
+  std::vector<double> az(particles, 0.0);
 
-// Vec3d::Vec3d(double x, double y, double z){
-//   this->x = x;
-//   this->y = y;
-//   this->z = z;
-// }
+#pragma omp parallel for 
+  for(size_t i = 0 ; i < particles; ++i) {
+    for(size_t j = 0 ; j < particles; ++j) {
+      // calculate r_i - r_j
+      const double dx = x[i] - x[j];
+      const double dy = y[i] - y[j];
+      const double dz = z[i] - z[j];
 
-double Vec3d::Norm2() {
-  return this->x * this->x 
-      + this->y * this->y 
-      + this->z * this->z;
+      // a_i = \frac{Gm_j\hat{r}}{\vec{r}^2}
+      // explicitly do these steps because pow doesn't vectorize in c++
+      double denominator = dx * dx + dy * dy + dz * dz + std::numeric_limits<double>::epsilon();
+      denominator = 1.0 / std::sqrt(denominator);
+      denominator = denominator * denominator * denominator;
+
+      double factor = G / denominator;
+      ax[i] -= m[j] * dx * factor;
+      ay[i] -= m[j] * dy * factor;
+      az[i] -= m[j] * dz * factor;
+
+      // rather than reducing the steps to N(N+1)/2, we opt to compute the N^2 operations
+      // This allows us to ignore race conditions and instead turn this into an embarassingly paralel map.
+      // ax[j] += m[i] * dx * factor;
+      // ay[j] += m[i] * dy * factor;
+      // az[j] += m[i] * dz * factor;
+    }
+  }
+
+  // leapfrog computation
+  for(size_t i = 0 ; i < particles; ++i) {
+    vx[i] += ax[i] * dt;
+    vy[i] += ay[i] * dt;
+    vz[i] += az[i] * dt;
+    x[i] += vx[i] * dt;
+    y[i] += vy[i] * dt;
+    z[i] += vz[i] * dt;
+  }
 }
-
-// Vec3d Vec3d::operator -(const Vec3d& other) const{
-//   return Vec3d(
-//       this->x - other.x,
-//       this->y - other.y,
-//       this->z - other.z
-//       );
-// }
-//
-// Vec3d Vec3d::operator *(double scale) const{
-//   return Vec3d(
-//       this->x * scale,
-//       this->y * scale,
-//       this->z * scale
-//       );
-// }
-
-// body ops
-Vec3d Body::Force(const Body& b1, const Body& b2) {
-  // only includes direction, needs multiplication by mass
-  // direction is from b1 to b2, so for b1, it's negative, and b2 positive.
-  Vec3d direction = b1.pos - b2.pos;
-  double scale = G / (direction.Norm2() + std::numeric_limits<double>::epsilon());
-  return direction * scale;
-}
-
-Body Body::Merge(const Body& b1, const Body& b2){
-  double mass = b1.mass + b2.mass;
-  return Body{
-    mass,
-    b1.pos * (b1.mass / mass) + b2.pos * (b2.mass / mass),
-    b1.vel * (b1.mass / mass) + b2.pos * (b2.mass / mass)
-  };
-}
-
-
-

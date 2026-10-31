@@ -5,74 +5,16 @@
 #include <vector>
 
 
-const double G = 6.6743e-11;
+const double G = 6.6743e-11 * 1e13;
 
-
-struct Vec3d {
-  double x;
-  double y;
-  double z;
-
-  double Norm2();
-
-  Vec3d operator +(const Vec3d& other) const {
-    return Vec3d{
-      x + other.x,
-      y + other.y,
-      z + other.z
-    };
-  }
-  Vec3d operator -(const Vec3d& other) const {
-    return Vec3d{
-      x - other.x,
-      y - other.y,
-      z - other.z
-    };
-  }
-  Vec3d operator *(const double& other) const {
-    return Vec3d{
-      x * other,
-      y * other,
-      z * other
-    };
-  }
-  Vec3d operator /(const double& other) const {
-    return Vec3d{
-      x / other,
-      y / other,
-      z / other
-    };
-  }
-
+struct state{
+  size_t particles;
+  std::vector<double> m;
+  std::vector<double> x;
+  std::vector<double> y;
+  std::vector<double> z;
+  std::vector<double> vx;
+  std::vector<double> vy;
+  std::vector<double> vz;
+  void update_all(double dt);
 };
-
-
-struct Body {
-  double mass;
-  Vec3d pos;
-  Vec3d vel;
-
-  static Vec3d Force(const Body& b1, const Body& b2);
-  Body Merge(const Body& b1, const Body& b2);
-
-
-};
-
-struct Node {
-  Body center;    // functional center of mass
-  std::size_t children[8];
-};
-
-struct Octtree{
-  std::vector<Node> nodes;
-  Node head;
-
-  Octtree(std::vector<Node>);
-
-  // Merges bodies
-  Body Aggregate(std::size_t);
-
-};
-
-
-

@@ -10,8 +10,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Include the headers directory
 include_directories(include)
 
+find_package(OpenMP REQUIRED)
+
 # Gather all source files
 file(GLOB_RECURSE SOURCES "src/*.cpp")
 
 # Define the final executable
 add_executable(nbody ${SOURCES})
+
+target_link_libraries(nbody PRIVATE OpenMP::OpenMP_CXX)

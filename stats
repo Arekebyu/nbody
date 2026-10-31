@@ -1,0 +1,72 @@
+ naive array of structs
+ Performance counter stats for 'build/nbody':
+
+            207.66 msec task-clock:u                     #    0.997 CPUs utilized             
+                 0      context-switches:u               #    0.000 /sec                      
+                 0      cpu-migrations:u                 #    0.000 /sec                      
+               114      page-faults:u                    #  548.981 /sec                      
+       593,475,569      cycles:u                         #    2.858 GHz                       
+     1,874,258,608      instructions:u                   #    3.16  insn per cycle            
+       149,177,979      branches:u                       #  718.385 M/sec                     
+            50,436      branch-misses:u                  #    0.03% of all branches           
+
+       0.208364453 seconds time elapsed
+
+       0.208517000 seconds user
+       0.000000000 seconds sys
+
+
+struct of arrays, uses f_ij = -f_ji
+ Performance counter stats for './build/nbody':
+
+            279.05 msec task-clock:u                     #    0.997 CPUs utilized             
+                 0      context-switches:u               #    0.000 /sec                      
+                 0      cpu-migrations:u                 #    0.000 /sec                      
+               119      page-faults:u                    #  426.442 /sec                      
+       809,210,041      cycles:u                         #    2.900 GHz                       
+     3,368,084,136      instructions:u                   #    4.16  insn per cycle            
+       325,747,848      branches:u                       #    1.167 G/sec                     
+         5,794,321      branch-misses:u                  #    1.78% of all branches           
+
+       0.279801916 seconds time elapsed
+
+       0.279956000 seconds user
+       0.000000000 seconds sys
+
+
+struct of arrays, doesn't use f_ij = f_ji
+ Performance counter stats for './build/nbody':
+
+            201.97 msec task-clock:u                     #    0.996 CPUs utilized             
+                 0      context-switches:u               #    0.000 /sec                      
+                 0      cpu-migrations:u                 #    0.000 /sec                      
+               118      page-faults:u                    #  584.232 /sec                      
+       578,124,628      cycles:u                         #    2.862 GHz                       
+     2,152,075,764      instructions:u                   #    3.72  insn per cycle            
+       271,573,750      branches:u                       #    1.345 G/sec                     
+            50,257      branch-misses:u                  #    0.02% of all branches           
+
+       0.202880694 seconds time elapsed
+
+       0.203017000 seconds user
+       0.000000000 seconds sys
+
+
+struct of array, O3, inner paralellized.
+ Performance counter stats for './build/nbody':
+
+          3,413.32 msec task-clock:u                     #    7.071 CPUs utilized             
+                 0      context-switches:u               #    0.000 /sec                      
+                 0      cpu-migrations:u                 #    0.000 /sec                      
+               223      page-faults:u                    #   65.332 /sec                      
+     9,723,075,478      cycles:u                         #    2.849 GHz                       
+    32,109,555,349      instructions:u                   #    3.30  insn per cycle            
+     1,472,384,109      branches:u                       #  431.364 M/sec                     
+           359,105      branch-misses:u                  #    0.02% of all branches           
+
+       0.482749694 seconds time elapsed
+
+       3.380505000 seconds user
+       0.035751000 seconds sys
+
+

@@ -1,44 +1,52 @@
+#include <algorithm>
 #include <cstddef>
 #include <cstdlib>
 #include <random>
-#include "leapfrog.h"
-#include "structs.hpp"
 #include <vector>
-
-Body random_body(double radius,
-    std::mt19937 &randomizer,
-    std::uniform_real_distribution<double> real_dist
-    )
-{
-  double params[7]{};
-
-  for(size_t i = 0; i < 7; ++i) {
-    params[i] = real_dist(randomizer);
-  }
-
-  return Body{
-    params[0],
-    Vec3d{params[1], params[2], params[3]},
-    Vec3d{params[4], params[5], params[6]}
-  };
-}
+#include "state.hpp"
 
 int main() {
-  const size_t NUM_BODIES = 128;
+  const size_t NUM_BODIES = 2560;
   const double RADIUS = 100.0;
 
-  std::vector<Body> bodies;
-  bodies.reserve(NUM_BODIES);
+  std::vector<double> m(NUM_BODIES);
+  std::vector<double> x(NUM_BODIES);
+  std::vector<double> y(NUM_BODIES);
+  std::vector<double> z(NUM_BODIES);
+  std::vector<double> vx(NUM_BODIES);
+  std::vector<double> vy(NUM_BODIES);
+  std::vector<double> vz(NUM_BODIES);
+  
 
   std::mt19937 engine(42);
   std::uniform_real_distribution<double> real_dist(0.0, RADIUS);
 
-  for(size_t i = 0 ; i < NUM_BODIES; ++i){
-    bodies.push_back(random_body(RADIUS, engine, real_dist));
+  auto random = [&]() {return real_dist(engine);};
+  auto massrandom = [&]() {return real_dist(engine) * 30.0;};
+  std::generate(m.begin(), m.end(), massrandom);
+  std::generate(x.begin(), x.end(), random);
+  std::generate(y.begin(), y.end(), random);
+  std::generate(z.begin(), z.end(), random);
+  std::generate(vx.begin(), vx.end(), random);
+  std::generate(vy.begin(), vy.end(), random);
+  std::generate(vz.begin(), vz.end(), random);
+
+  state simulation = state{
+    NUM_BODIES,
+      m,
+      x,
+      y,
+      z,
+      vx,
+      vy,
+      vz
+  };
+
+
+
+  for(size_t i = 0 ; i < 128; ++i) {
+    simulation.update_all(0.1);
   }
 
-  for(size_t i = 0 ; i < 32; ++i) {
-    Leapfrog(bodies, 0.5);
-  }
   return 0;
 }
