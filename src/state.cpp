@@ -8,7 +8,7 @@ void state::update_all(double dt){
   std::vector<double> ay(particles, 0.0);
   std::vector<double> az(particles, 0.0);
 
-#pragma omp parallel for 
+// #pragma omp parallel for 
   for(size_t i = 0 ; i < particles; ++i) {
     for(size_t j = 0 ; j < particles; ++j) {
       // calculate r_i - r_j

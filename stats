@@ -52,7 +52,7 @@ struct of arrays, doesn't use f_ij = f_ji
        0.000000000 seconds sys
 
 
-struct of array, O3, inner paralellized.
+struct of array, O3, inner paralellized. (2560 bodies, 128 iter)
  Performance counter stats for './build/nbody':
 
           3,413.32 msec task-clock:u                     #    7.071 CPUs utilized             
