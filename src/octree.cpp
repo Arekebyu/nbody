@@ -46,7 +46,8 @@ inline int8_t delta(int i, int j, uint64_t key_i, const uint64_t* keys, int N) {
   }
   uint64_t matching = key_i ^ keys[j];
   if (matching == 0) {
-    return 64 + std::__countl_zero(i^j);
+    // tiebreaker condition based on indexing
+    return 64 + std::__countl_zero(static_cast<uint64_t>(i^j));
   }
   return std::__countl_zero(matching);
 }
@@ -54,7 +55,11 @@ inline int8_t delta(int i, int j, uint64_t key_i, const uint64_t* keys, int N) {
 Tree::Tree(std::vector<double> m, std::vector<double> x, std::vector<double> y, std::vector<double> z,
     std::vector<double> vx, std::vector<double> vy, std::vector<double> vz) 
   : m{m} , x{x} , y{y} , z{z} , vx{vx} , vy{vy} , vz{vz} {
-    // radix sort by key
+    this->n = m.size();
+    this->keys = std::vector<uint64_t>(n);
+    this->acc_x = std::vector<double>(n);
+    this->acc_y = std::vector<double>(n);
+    this->acc_z = std::vector<double>(n);
   }
 
 constexpr int RADIX_BITS = 8;

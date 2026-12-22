@@ -4,7 +4,7 @@
 #include <limits>
 #include <vector>
 
-constexpr double G = 6.6743e-11 * 1e13;
+constexpr double G = 6.6743e-11 * 1e10;
 constexpr double eps = std::numeric_limits<double>::epsilon();
 constexpr double theta = 0.5;
 
@@ -35,7 +35,7 @@ private:
 public:
 
   size_t n;
-  std::vector<uint_fast64_t> keys;
+  std::vector<uint64_t> keys;
   // below are properties of the particles
   std::vector<double> m;
   std::vector<double> x;
