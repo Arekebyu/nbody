@@ -20,6 +20,18 @@ if(CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
     target_compile_options(octree_core PUBLIC -mbmi2)
 endif()
 
+# fast math flag
+target_compile_options(octree_core PRIVATE
+    # $<$<CXX_COMPILER_ID:MSVC>:/fp:fast>
+    # $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-ffast-math>
+  -ffinite-math-only
+  -funsafe-math-optimizations
+  -freciprocal-math
+  -fno-signed-zeros
+  -fno-math-errno 
+  -fno-trapping-math
+)
+
 add_executable(nbody_benchmark src/main.cpp)
 target_link_libraries(nbody_benchmark PRIVATE octree_core)
 
@@ -29,9 +41,9 @@ if(BUILD_FFMPEG_RENDERER)
     target_link_libraries(nbody_render PRIVATE octree_core)
 endif()
 
-# option(BUILD_RAYLIB_VIS "Build the Raylib interactive visualizer" OFF)
-# if(BUILD_RAYLIB_VIS)
-#     find_package(raylib REQUIRED)
-#     add_executable(nbody_vis src/vis_raylib.cpp)
-#     target_link_libraries(nbody_vis PRIVATE octree_core raylib)
-# endif()
+option(BUILD_RAYLIB_VIS "Build the Raylib interactive visualizer" OFF)
+if(BUILD_RAYLIB_VIS)
+    find_package(raylib REQUIRED)
+    add_executable(nbody_vis src/vis_raylib.cpp)
+    target_link_libraries(nbody_vis PRIVATE octree_core raylib)
+endif()

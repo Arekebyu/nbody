@@ -16,5 +16,5 @@ struct state{
   std::vector<double> vx;
   std::vector<double> vy;
   std::vector<double> vz;
-  void update_all(double dt);
+  void update(double dt);
 };

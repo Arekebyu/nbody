@@ -3,7 +3,7 @@
 #include <limits>
 #include <omp.h>
 
-void state::update_all(double dt){
+void state::update(double dt){
   std::vector<double> ax(particles, 0.0);
   std::vector<double> ay(particles, 0.0);
   std::vector<double> az(particles, 0.0);

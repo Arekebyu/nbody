@@ -4,9 +4,9 @@
 #include <limits>
 #include <vector>
 
-constexpr double G = 6.6743e-11 * 1e10;
+constexpr double G = 6.6743e-11 * 1e11;
 constexpr double eps = std::numeric_limits<double>::epsilon();
-constexpr double theta = 0.5;
+constexpr double theta = 0.0;
 
 struct Node{
   // aggregate values

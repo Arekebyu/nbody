@@ -1,7 +1,7 @@
 BUILD_DIR := build
 CMAKE_FLAGS := -DCMAKE_BUILD_TYPE=Release
 
-.PHONY: all benchmark render vis clean test
+.PHONY: all benchmark render vis clean test graph
 
 # Default: configure and build headless + ffmpeg renderer
 all:
@@ -20,13 +20,24 @@ render:
 vis:
 	cmake -B $(BUILD_DIR) $(CMAKE_FLAGS) -DBUILD_RAYLIB_VIS=ON
 	cmake --build $(BUILD_DIR) --target nbody_vis -j
+	./build/nbody_vis
 
 clean:
 	rm -rf $(BUILD_DIR)
 
 test:
-	cmake -B $(BUILD_DIR) -DCMAKE_BUILD_TYPE=Debug 
-	cmake --build $(BUILD_DIR) --target nbody_benchmark -j
+	cmake -B build $(BUILD_DIR)\
+		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+		-DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O3 -g -DNDEBUG -fno-omit-frame-pointer"
+	cmake --build $(BUILD_DIR) --target nbody_benchmark -j 
+
+graph: benchmark
+	perf record -e cpu-clock -F 999 -g -- ./build/nbody_benchmark
+	perf script --inline > ./stats/out.perf
+	./FlameGraph/stackcollapse-perf.pl ./stats/out.perf | \
+		./FlameGraph/flamegraph.pl --title "With Inlines" > ./stats/flamegraph.svg
+
 
 bench: benchmark
-	perf stat ./build/nbody_benchmark
+	perf stat -e task-clock,context-switches,cpu-migrations,page-faults,cycles,instructions,branches,branch-misses,cache-misses,L1-dcache-loads,L1-dcache-load-misses\
+		./build/nbody_benchmark

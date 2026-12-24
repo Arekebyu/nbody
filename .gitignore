@@ -1,2 +1,6 @@
 /build
 /cmake
+*.mp4
+/FlameGraph
+*AGENTS.md
+*.mp4
