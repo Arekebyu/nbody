@@ -11,7 +11,7 @@ int main() {
 // #if defined(__linux__) && defined(__GLIBC__)
 //     feenableexcept(FE_INVALID | FE_DIVBYZERO | FE_OVERFLOW);
 // #endif
-  const size_t NUM_BODIES = 1e5;
+  const size_t NUM_BODIES = 1e4;
   const double RADIUS = 100.0;
   const int NUM_FRAMES = 240;
 

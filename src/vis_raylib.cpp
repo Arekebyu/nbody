@@ -8,7 +8,7 @@
 
 namespace {
 
-constexpr int NUM_BODIES = 6;
+constexpr int NUM_BODIES = 1000;
 constexpr double RADIUS  = 10.0;
 constexpr double DT      = 0.01;
 

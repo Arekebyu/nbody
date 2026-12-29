@@ -47,3 +47,13 @@ if(BUILD_RAYLIB_VIS)
     add_executable(nbody_vis src/vis_raylib.cpp)
     target_link_libraries(nbody_vis PRIVATE octree_core raylib)
 endif()
+
+option(BUILD_TESTS "Build naive vs Barnes-Hut comparison tests" OFF)
+if(BUILD_TESTS)
+    add_library(state_naive STATIC src/state.cpp)
+    target_include_directories(state_naive PUBLIC include)
+    target_link_libraries(state_naive PUBLIC OpenMP::OpenMP_CXX)
+
+    add_executable(nbody_test tests/test_energy.cpp tests/naive_runner.cpp)
+    target_link_libraries(nbody_test PRIVATE octree_core state_naive)
+endif()
