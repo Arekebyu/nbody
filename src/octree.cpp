@@ -10,10 +10,10 @@
 #include <vector>
 
 #if defined(__x86_64__) || defined(_M_X64)
-#if defined(__BMI2__)
-#include <immintrin.h>
-#define HAS_HARDWARE_PDEP 1
-#endif
+  #if defined(__BMI2__)
+    #include <immintrin.h>
+    #define HAS_HARDWARE_PDEP 1
+  #endif
 #endif
 
 namespace {
@@ -41,9 +41,9 @@ inline uint64_t encode(uint64_t mx, uint64_t my, uint64_t mz) {
 #if defined(HAS_HARDWARE_PDEP)
   constexpr uint64_t mask_z = 0x1249249249249249ULL;
   constexpr uint64_t mask_y = mask_z << 1;
-  constexpr uint64_t mask_x = mask_z << 0;
+  constexpr uint64_t mask_x = mask_z << 2;
 
-  return _pdep_u64(mx, mask_x) | _pdep_u64(mx, mask_x) | _pdep_u64(mx, mask_x);
+  return _pdep_u64(mx, mask_x) | _pdep_u64(my, mask_y) | _pdep_u64(mz, mask_z);
 #else
   return (split_by_3(mx) << 2) | (split_by_3(my) << 1) | split_by_3(mz);
 #endif
@@ -122,6 +122,7 @@ inline void radix_sort_particles(size_t n, int max_threads,
 
 #pragma omp parallel
   {
+    // todo! only sort keys-idx pairs.
     const int tid = omp_get_thread_num();
     const int num_threads = omp_get_num_threads();
     const size_t chunk_size = (n + num_threads - 1) / num_threads;
@@ -178,7 +179,7 @@ inline void radix_sort_particles(size_t n, int max_threads,
         std::swap(z, temp_z);
         std::swap(vx, temp_vx);
         std::swap(vy, temp_vy);
-        std::swap(vx, temp_vz);
+        std::swap(vz, temp_vz);
       }
     }
   }
@@ -190,28 +191,49 @@ inline void build_radix_tree(int n, const std::vector<uint64_t>& keys,
                              std::vector<int>& leaf_parent,
                              std::vector<int>& d_node) {
 #pragma omp parallel for
+  // 1-1 translation of algorithm presented in paper.
   for (int i = 0; i < n - 1; ++i) {
     uint64_t key_i = keys[i];
+    // compute and store previous + current deltas.
     int d_p = delta(i, i - 1, key_i, keys.data(), n);
     int d_n = delta(i, i + 1, key_i, keys.data(), n);
 
+    // d determines direction of interval (1 means beginning of interval, -1 = end)
+    // this works because if number of bits shared by current and prior 
+    // is greater than current and next, then the interval at the current 
+    // includes the current but not the next, and hence ends at current.
     int d = d_n > d_p ? 1 : -1;
+
+    // d_min is the longest commmon prefix between i and neighbour outside [i-1, i+1]
+    // lower bound on prefix length
     int d_min = d_n > d_p ? d_p : d_n;
 
+    // l_max is an upper bound for the interval
+    // we use galloping search to do this 
     int l_max = 2;
     while (delta(i, i + l_max * d, key_i, keys.data(), n) > d_min) {
       l_max *= 2;
     }
-
+    
+    // l is the length of the range (from i to j)
+    // obtained with binary search
     int l = 0;
     for (int t = l_max / 2; t > 0; t /= 2) {
       if (delta(i, i + (l + t) * d, key_i, keys.data(), n) > d_min) {
         l += t;
       }
     }
+    
+    // get other end of the interval
     int j = i + l * d;
 
+    // d_node is the num of shared bits inside all prefix shared by all keys in [i, j]
+    // memoized for usage in aggregation.
     d_node[i] = delta(i, j, key_i, keys.data(), n);
+
+    // s keeps track of the offset from i/j to split range (when node splits into two)
+    // compute the longest offset from the start of the interval that has 
+    // more shared bits than the current with the end of the interval.
     int s = 0;
     int t = l;
     do {
@@ -220,11 +242,15 @@ inline void build_radix_tree(int n, const std::vector<uint64_t>& keys,
         s += t;
       }
     } while (t > 1);
+    // gamma is the split range of the interval. [i, j] -> [i, gamma], [gamma, j]
     int gamma = i + s * d + std::min(d, static_cast<int>(0));
 
+    // if leaf then interval is of size => i = j+1
+    // if a leaf, we NOT the bits and hence obtaining a negative.
     int left = std::min(i, j) == gamma ? ~gamma : gamma;
     int right = std::max(i, j) == gamma + 1 ? ~(gamma + 1) : gamma + 1;
 
+    // distinguish between inner/leaf nodes by negative or positive.
     if (left < 0)
       leaf_parent[~left] = i;
     else
@@ -258,12 +284,17 @@ inline void aggregate_nodes(int n, double max_extent,
 #pragma omp parallel for schedule(static)
   for (int leaf_idx = 0; leaf_idx < n; ++leaf_idx) {
     int curr = leaf_parent[leaf_idx];
+    // leaf to root traversal
     while (curr != -1) {
+      // if not visited, then don't do anything
       int prev = visited[curr].fetch_add(1, std::memory_order_acq_rel);
       if (prev == 0) {
         break;
       }
+      // since prev !=0 (it equals 1 instead now)
+      // we can aggregate the left and right children's values.
 
+      // type is a tuple<int,int>
       auto [left, right] = interval[curr];
 
       double m_l = (left < 0) ? m[~left] : node_mass[left];
@@ -284,6 +315,7 @@ inline void aggregate_nodes(int n, double max_extent,
       node_y[curr] = (m_l * y_l + m_r * y_r) * inv_m;
       node_z[curr] = (m_l * z_l + m_r * z_r) * inv_m;
 
+      // get node level in octree
       node_size[curr] = max_extent / static_cast<double>(1ULL << ((d_node[curr] - 1) / 3));
 
       curr = internal_parent[curr];
@@ -347,11 +379,13 @@ inline void compute_forces(int n, double theta, double eps, double G,
         double dx = node_x[curr] - px;
         double dy = node_y[curr] - py;
         double dz = node_z[curr] - pz;
+        // leaf nodes softened in accumulation
         double dist_sq = dx * dx + dy * dy + dz * dz;
 
         double s = node_size[curr];
 
-        if (dist_sq > 0.0 && (s * s) < (theta_sq * dist_sq)) {
+        if (dist_sq > std::numeric_limits<double>::epsilon() && 
+            (s * s) < (theta_sq * dist_sq)) {
           accumulate_force(dx, dy, dz, dist_sq + eps_sq, node_mass[curr], G, ax, ay, az);
         } else {
           auto [left, right] = interval[curr];
